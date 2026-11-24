@@ -37,7 +37,8 @@ Requer Node 22 ou superior.
    - link para as **trilhas da MINT** quando a habilidade que falta tem uma trilha correspondente.
 4. Respostas rápidas: *Como escrevo isso?*, *Analisar outra vaga*, *Atualizar currículo*, *Recomeçar*, e botão para copiar o relatório.
 
-O tom é acolhedor e profissional: a assistente sempre diz "o que fortalecer", nunca "você não serve para a vaga".
+A assistente se chama **Mayara** (nome definido pelo grupo; fica na constante `ASSISTENTE_NOME`, em
+`components/curriculo/chat.tsx`). O tom é acolhedor e profissional: a assistente sempre diz "o que fortalecer", nunca "você não serve para a vaga".
 
 ## Privacidade (LGPD)
 
@@ -104,7 +105,6 @@ dx("go", "Go", "linguagem", ["golang", "linguagem go"]),                       /
 - Aponta lacunas e dá **modelos de frase**; **não reescreve** o currículo.
 - PDF escaneado (imagem) não tem texto para ler; a página orienta a colar o texto.
 - PDF com duas colunas pode misturar a ordem das linhas. Se acontecer, cole o texto.
-- O nome da assistente (**Mayara**) é provisório e fica em uma constante (`ASSISTENTE_NOME`, em `components/curriculo/chat.tsx`).
 - No módulo isolado, o link das trilhas leva a uma página ilustrativa; no site ele abre a trilha de verdade.
 
 ## Próximos passos

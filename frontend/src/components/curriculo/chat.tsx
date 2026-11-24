@@ -5,10 +5,7 @@ import { EntradaCurriculo } from "./entrada-curriculo";
 import { EntradaVaga } from "./entrada-vaga";
 import type { Conversa } from "./use-conversa";
 
-/**
- * Nome da assistente. Valor provisório: confirmar com o grupo se "Mayara" é o nome da persona
- * ou o nome de uma pessoa real (mentora). Trocar aqui muda o chat inteiro.
- */
+/** Nome da assistente (confirmado pelo grupo). Trocar aqui muda o chat inteiro. */
 export const ASSISTENTE_NOME = "Mayara";
 
 export function Chat({ conversa }: { conversa: Conversa }) {
