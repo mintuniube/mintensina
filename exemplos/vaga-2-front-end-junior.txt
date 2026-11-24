@@ -1,0 +1,19 @@
+Desenvolvedor(a) Front-end Júnior
+
+O que você vai fazer
+- Desenvolver telas de aplicações web com a equipe de produto
+- Integrar o front-end com APIs REST
+
+Requisitos
+- HTML, CSS e JavaScript
+- React
+- Git e GitHub
+- Inglês técnico
+
+Diferenciais
+- TypeScript
+- Tailwind CSS
+- Testes automatizados com Jest
+
+Benefícios
+- Trabalho remoto e auxílio home office
