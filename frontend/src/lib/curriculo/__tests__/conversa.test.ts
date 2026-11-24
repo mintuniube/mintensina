@@ -21,6 +21,14 @@ describe("mensagensDoResultado", () => {
     const m = mensagensDoResultado(analisar(CV_ADERENTE, "Requisitos:\n- SQL e Excel\n- Python"));
     expect(m.map((x) => x.texto).join(" ")).toMatch(/cobre todos os requisitos/);
   });
+  it("sem requisitos na vaga, deixa claro que a nota mede só a estrutura", () => {
+    const r = analisar(CV_ADERENTE, "Buscamos pessoa dedicada para integrar nossa equipe.");
+    const m = mensagensDoResultado(r);
+    expect(m[0].texto).toMatch(/mede só a \*\*estrutura do seu currículo\*\*/);
+    expect(m[0].texto).not.toMatch(/aderência a essa vaga/);
+    expect(JSON.stringify(m)).not.toMatch(/Não reconheci habilidades na descrição da vaga/);
+    expect(relatorioEmTexto(r)).toMatch(/^.*\nEstrutura do currículo: \d+%/);
+  });
   it("nunca usa tom de reprovação", () => {
     const m = mensagensDoResultado(analisar(CV_POUCO_ADERENTE, VAGA_DADOS));
     const tudo = JSON.stringify(m).toLowerCase();

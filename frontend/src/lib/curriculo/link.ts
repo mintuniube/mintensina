@@ -59,5 +59,8 @@ export async function buscarVagaPorLink(url: string): Promise<VagaPorLink> {
       dados.codigo === "site-bloqueado" && typeof dados.site === "string" ? dados.site : undefined,
     );
   }
+  if (typeof dados.texto !== "string" || typeof dados.fonte !== "string" || typeof dados.titulo !== "string") {
+    throw new ErroLink("Não consegui ler essa vaga. Cole o texto da vaga.");
+  }
   return dados as VagaPorLink;
 }

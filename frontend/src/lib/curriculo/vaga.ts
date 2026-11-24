@@ -8,10 +8,11 @@ const RE_BULLET = /^\s*([-•·▪●◦–—]|\*\s|\d+[.)]\s)/;
 
 /** Cabeçalhos que mudam o "clima" das linhas seguintes. */
 const CABECALHOS: { re: RegExp; estado: Estado }[] = [
-  { re: /^(diferencia(l|is)|desejavel|desejaveis|nice to have|sera um plus|e um plus|bonus|conhecimentos desejaveis|desejamos)/, estado: "desejavel" },
-  { re: /^(requisitos|pre.?requisitos|obrigatorio|obrigatorios|necessario|necessarios|o que esperamos|o que buscamos|o que procuramos|o que voce precisa|o que precisa|qualificacoes|conhecimentos necessarios|habilidades necessarias|voce precisa|perfil|exigencias|competencias)/, estado: "obrigatorio" },
-  { re: /^(responsabilidades|atividades|o que voce vai fazer|o que voce fara|sobre a vaga|descricao|principais atividades|atribuicoes)/, estado: "obrigatorio" },
-  { re: /^(beneficios|o que oferecemos|nossos beneficios|remuneracao|sobre a empresa|sobre nos|quem somos|local|como se candidatar|processo seletivo|etapas)/, estado: "ignorar" },
+  // "\b" no fim: a palavra do cabeçalho precisa terminar ali ("Local" sim, "Localizar falhas" não).
+  { re: /^(diferencia(l|is)|desejavel|desejaveis|nice to have|sera um plus|e um plus|bonus|conhecimentos desejaveis|desejamos)\b/, estado: "desejavel" },
+  { re: /^(requisitos|pre.?requisitos|obrigatorio|obrigatorios|necessario|necessarios|o que esperamos|o que buscamos|o que procuramos|o que voce precisa|o que precisa|qualificacoes|conhecimentos necessarios|habilidades necessarias|voce precisa|perfil|exigencias|competencias)\b/, estado: "obrigatorio" },
+  { re: /^(responsabilidades|atividades|o que voce vai fazer|o que voce fara|sobre a vaga|descricao|principais atividades|atribuicoes)\b/, estado: "obrigatorio" },
+  { re: /^(beneficios|o que oferecemos|nossos beneficios|remuneracao|sobre a empresa|sobre nos|quem somos|local|como se candidatar|processo seletivo|etapas)\b/, estado: "ignorar" },
 ];
 
 /** Marcas dentro da linha que sobrescrevem o estado da seção. */

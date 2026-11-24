@@ -97,8 +97,8 @@ Abra http://localhost:5173. Sem o backend no ar, tudo funciona, menos a leitura 
 
 | Comando | Onde | O que faz |
 |---|---|---|
-| `npm test` | `frontend/` | 88 testes do motor de análise, conversa, perguntas e PDF |
-| `npm test` | `backend/` | 22 testes da leitura de vaga por link (formatos, segurança, erros) |
+| `npm test` | `frontend/` | 95 testes do motor de análise, conversa, perguntas e PDF |
+| `npm test` | `backend/` | 24 testes da leitura de vaga por link (formatos, segurança, erros) |
 | `npm run build` | `frontend/` | gera `frontend/dist`, arquivos estáticos |
 | `npm run build` | `backend/` | compila a API para `backend/dist` |
 
@@ -163,7 +163,7 @@ mintensina/
 │   ├── src/routes/vagas.ts       POST /api/vagas/extrair  { url } → { fonte, titulo, empresa, texto }
 │   ├── src/middleware/errors.ts  cópia idêntica à do site
 │   ├── src/servidor-local.ts     servidor mínimo para rodar isolado (não vai para o site)
-│   └── test/                     22 testes
+│   └── test/                     24 testes
 └── frontend/
     └── src/
         ├── lib/curriculo/        motor (TypeScript puro, sem React)
@@ -178,7 +178,7 @@ mintensina/
         │   ├── estado.ts         estado da conversa (reducer puro)
         │   ├── link.ts           detecta link colado e chama a API
         │   ├── pdf.ts            leitura e organização do texto de PDF/TXT
-        │   └── __tests__/        88 testes (fixtures fictícias em fixtures.ts)
+        │   └── __tests__/        95 testes (fixtures fictícias em fixtures.ts)
         ├── components/curriculo/ chat, mensagens, campos (currículo, vaga, resposta), relatório, hook da conversa
         └── pages/curriculo.tsx   a página /curriculo
 ```

@@ -51,6 +51,11 @@ describe("analisarVaga", () => {
     expect(peso(v, "ingles")).toBe("obrigatorio");
     expect(peso(v, "power-bi")).toBe("desejavel");
   });
+  it("palavra que só começa como cabeçalho não muda a seção ('Localizar' não é 'Local')", () => {
+    const v = analisarVaga("Requisitos\nLocalizar e corrigir bugs\nPython, SQL e Git");
+    expect(peso(v, "python")).toBe("obrigatorio");
+    expect(peso(v, "sql")).toBe("obrigatorio");
+  });
   it("guarda a grafia usada na vaga", () => {
     const v = analisarVaga("Requisitos:\n- Power BI");
     expect(v.requisitos[0].termoNaVaga).toBe("power bi");

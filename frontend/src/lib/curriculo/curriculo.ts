@@ -24,6 +24,8 @@ const RADICAIS_VERBOS = [
   "document", "ministr", "apresent", "atu", "colabor", "gerenci", "planej", "realiz", "execut", "trein", "mentor",
   "ajud", "atend", "conduz", "produz", "model", "monitor", "corrig", "lanc", "redesenh", "padroniz", "apoi", "pesquis",
   "entreg", "mape",
+  // 1ª pessoa do passado com mudança de grafia: "entreguei", "apliquei", "publiquei".
+  "entregu", "apliqu", "publiqu",
 ];
 const RE_VERBO = new RegExp(`^(${RADICAIS_VERBOS.join("|")})(i|ei|ou|ia|ava|ando|endo|indo|ar|er|ir)$`);
 

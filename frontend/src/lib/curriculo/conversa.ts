@@ -31,10 +31,15 @@ export function mensagensDoResultado(r: Resultado): NovaMensagem[] {
   const nivel = r.nivelVaga ? ` É uma vaga de nível ${NIVEL[r.nivelVaga]}.` : "";
   msgs.push({
     autor: "assistente",
-    texto: `Terminei a análise. Seu currículo tem **${r.score}%** de aderência a essa vaga. ${FAIXA[r.faixa]}${nivel}`,
+    texto:
+      r.totalRequisitos > 0
+        ? `Terminei a análise. Seu currículo tem **${r.score}%** de aderência a essa vaga. ${FAIXA[r.faixa]}${nivel}`
+        : `Terminei a análise. Como não encontrei requisitos na vaga, a nota de **${r.score}%** mede só a **estrutura do seu currículo** (contato, seções, verbos de ação, números), não a aderência à vaga.${nivel}`,
   });
 
-  if (r.avisos.length) msgs.push({ autor: "assistente", texto: "Antes de seguir, um aviso:", itens: r.avisos });
+  // Sem requisitos, a primeira mensagem já explica a situação: não repete o aviso sobre a vaga.
+  const avisos = r.totalRequisitos > 0 ? r.avisos : r.avisos.filter((a) => !a.includes("descrição da vaga"));
+  if (avisos.length) msgs.push({ autor: "assistente", texto: "Antes de seguir, um aviso:", itens: avisos });
 
   if (r.pontosFortes.length) {
     msgs.push({ autor: "assistente", texto: "**O que já está funcionando**", itens: r.pontosFortes });
@@ -105,7 +110,7 @@ export function relatorioEmTexto(r: Resultado, trechos: Trecho[] = []): string {
   const secao = (titulo: string, itens: string[]) => (itens.length ? `\n${titulo}\n${itens.map((i) => `- ${tira(i)}`).join("\n")}\n` : "");
   return [
     `TRIAGEM DE CURRÍCULO (MINT)`,
-    `Aderência à vaga: ${r.score}%`,
+    r.totalRequisitos > 0 ? `Aderência à vaga: ${r.score}%` : `Estrutura do currículo: ${r.score}% (a vaga não tinha requisitos reconhecíveis)`,
     r.nivelVaga ? `Nível da vaga: ${NIVEL[r.nivelVaga]}` : "",
     secao("O QUE JÁ FUNCIONA", r.pontosFortes),
     secao("FALTA (OBRIGATÓRIOS DA VAGA)", r.faltandoObrigatorios.map((s) => s.titulo)),

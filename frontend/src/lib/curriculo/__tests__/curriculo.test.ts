@@ -42,6 +42,10 @@ describe("analisarCurriculo", () => {
     expect(cv.linhasComVerbo).toBeGreaterThanOrEqual(6);
     expect(cv.linhasComMetrica).toBeGreaterThanOrEqual(3);
   });
+  it("reconhece verbos no passado com mudança de grafia (entreguei, apliquei, publiquei)", () => {
+    const cv = analisarCurriculo("PROJETOS\n- Entreguei 3 dashboards para a loja\n- Apliquei testes automatizados no app\n- Publiquei um app na loja de aplicativos");
+    expect(cv.linhasComVerbo).toBe(3);
+  });
   it("guarda as grafias encontradas", () => {
     expect(skill(analisarCurriculo(CV_SO_LISTA), "power-bi")?.termosEncontrados).toEqual(["powerbi"]);
   });

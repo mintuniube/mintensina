@@ -63,6 +63,10 @@ import { vagasRouter } from "./routes/vagas";
 app.use("/api/vagas", vagasRouter);
 ```
 
+O limite de consultas da rota é por IP (`req.ip`). O `app.ts` do site **já tem** `app.set("trust proxy", 1)`
+(conferido em 24/11/2026): **não remova essa linha**. Sem ela, atrás do nginx, `req.ip` seria o IP do proxy e todas
+as estudantes dividiriam o mesmo limite de 15 consultas a cada 5 minutos.
+
 No **frontend**, em `frontend/src/main.tsx` do site:
 
 ```tsx

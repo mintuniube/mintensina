@@ -37,6 +37,8 @@ export function EntradaVaga({
       try {
         const vaga = await buscarVagaPorLink(texto);
         onEnviar(vaga.texto, { fonte: vaga.fonte, titulo: vaga.titulo, empresa: vaga.empresa });
+        // Se a Mayara pedir mais informação, o campo continua na tela: limpa o link para colar o complemento.
+        setTexto("");
       } catch (err) {
         if (err instanceof ErroLink && err.siteBloqueado) {
           setTexto("");

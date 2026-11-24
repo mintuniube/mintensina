@@ -41,8 +41,14 @@ export function Relatorio({ resultado: r, trechos = [] }: { resultado: Resultado
           <span className="text-gradient">{r.score}</span>
           <span className="text-2xl text-muted-foreground">%</span>
         </p>
-        <p className="mt-2 text-sm font-medium text-[#cfc3ea]">{FAIXA[r.faixa]}</p>
-        <Progress value={r.score} className="mt-4" aria-label={`Aderência à vaga: ${r.score}%`} />
+        <p className="mt-2 text-sm font-medium text-[#cfc3ea]">
+          {r.totalRequisitos > 0 ? FAIXA[r.faixa] : "Nota da estrutura do currículo (a vaga não tinha requisitos reconhecíveis)"}
+        </p>
+        <Progress
+          value={r.score}
+          className="mt-4"
+          aria-label={r.totalRequisitos > 0 ? `Aderência à vaga: ${r.score}%` : `Estrutura do currículo: ${r.score}%`}
+        />
       </div>
 
       {r.totalRequisitos > 0 && (

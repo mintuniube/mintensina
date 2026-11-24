@@ -182,7 +182,8 @@ export function extrairVagaDoHtml(html: string): { titulo: string; empresa?: str
         titulo: htmlParaTexto(vaga.title ?? "").replace(/\s+/g, " ").trim() || "Vaga",
         empresa: typeof org === "string" ? org : org?.name?.trim() || undefined,
         // A descrição costuma vir com HTML escapado dentro do JSON ("&lt;p&gt;"): decodifica antes de limpar.
-        descricao: htmlParaTexto(decodificarEntidades(vaga.description)),
+        // Se ela já tem tags de verdade, não decodifica de novo: um "&lt;" de texto ("&lt; 2 anos") viraria tag e sumiria.
+        descricao: htmlParaTexto(/<\/?[a-z][^>]*>/i.test(vaga.description) ? vaga.description : decodificarEntidades(vaga.description)),
       };
     }
   }
@@ -210,7 +211,14 @@ async function lerComLimite(resposta: Response): Promise<string> {
     }
     pedacos.push(value);
   }
-  return new TextDecoder("utf-8").decode(Buffer.concat(pedacos));
+  const charset = /charset=["']?([\w-]+)/i.exec(resposta.headers.get("content-type") ?? "")?.[1];
+  let decodificador: TextDecoder;
+  try {
+    decodificador = new TextDecoder(charset || "utf-8");
+  } catch {
+    decodificador = new TextDecoder("utf-8"); // charset desconhecido
+  }
+  return decodificador.decode(Buffer.concat(pedacos));
 }
 
 /** Busca e lê a vaga. `buscador` é injetável para testes (padrão: fetch nativo do Node 22). */

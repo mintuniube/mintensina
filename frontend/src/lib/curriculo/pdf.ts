@@ -80,9 +80,10 @@ async function textoDoPdf(arquivo: File): Promise<string> {
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
 
   const tarefa = pdfjs.getDocument({ data: new Uint8Array(await arquivo.arrayBuffer()) });
-  const pdf = await tarefa.promise;
   const paginas: string[] = [];
   try {
+    // Dentro do try: se o PDF falhar ao abrir (senha, arquivo corrompido), o worker também é encerrado.
+    const pdf = await tarefa.promise;
     for (let i = 1; i <= pdf.numPages; i++) {
       const pagina = await pdf.getPage(i);
       const conteudo = await pagina.getTextContent();

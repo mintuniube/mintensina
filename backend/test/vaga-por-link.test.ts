@@ -103,6 +103,10 @@ describe("extrairVagaDoHtml", () => {
     const v = extrairVagaDoHtml(paginaComum({ "@graph": [{ "@type": "Organization" }, { "@type": "JobPosting", title: "Analista", description: "<p>SQL e Excel</p>", hiringOrganization: "ACME" }] }));
     expect(v).toEqual({ titulo: "Analista", empresa: "ACME", descricao: "SQL e Excel" });
   });
+  it("descrição com HTML de verdade não é decodificada duas vezes ('&lt; 2 anos' não some)", () => {
+    const v = extrairVagaDoHtml(paginaComum({ "@type": "JobPosting", title: "Dev", description: "<p>Experiência &lt; 2 anos com SQL</p><ul><li>Python</li></ul>" }));
+    expect(v?.descricao).toBe("Experiência < 2 anos com SQL\n\n- Python");
+  });
   it("devolve undefined quando a página não tem JobPosting", () => {
     expect(extrairVagaDoHtml("<html><body>Lista de vagas</body></html>")).toBeUndefined();
     expect(extrairVagaDoHtml(paginaComum({ "@type": "WebPage" }))).toBeUndefined();
@@ -170,6 +174,14 @@ describe("buscarVagaPorLink", () => {
     await expect(
       buscarVagaPorLink("https://www.vagas.com.br/vagas-de-dados", async () => resposta(200, "<html>lista</html>")),
     ).rejects.toThrow(/lista de vagas/);
+  });
+  it("respeita o charset da página (ISO-8859-1)", async () => {
+    const html = paginaComum({ "@type": "JobPosting", title: "Vaga", description: "<p>Inglês intermediário e Excel avançado para relatórios</p>" });
+    const corpo = new Uint8Array([...html].map((c) => c.charCodeAt(0) & 0xff)); // codifica em latin-1
+    const v = await buscarVagaPorLink("https://ambev.gupy.io/jobs/1", async () =>
+      new Response(corpo, { status: 200, headers: { "content-type": "text/html; charset=ISO-8859-1" } }),
+    );
+    expect(v.texto).toContain("Inglês intermediário e Excel avançado");
   });
   it("recusa página grande demais", async () => {
     const grande = "x".repeat(3 * 1024 * 1024 + 10);

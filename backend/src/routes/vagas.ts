@@ -22,7 +22,12 @@ function dentroDoLimite(req: Request): boolean {
   }
   recentes.push(agora);
   consultas.set(chave, recentes);
-  if (consultas.size > 5000) consultas.clear(); // não deixa o mapa crescer sem limite
+  if (consultas.size > 5000) {
+    // Não deixa o mapa crescer sem limite, mas só descarta quem já saiu da janela (limpar tudo zeraria o limite de todos).
+    for (const [ip, tempos] of consultas) {
+      if (tempos.every((t) => agora - t >= JANELA_MS)) consultas.delete(ip);
+    }
+  }
   return true;
 }
 
