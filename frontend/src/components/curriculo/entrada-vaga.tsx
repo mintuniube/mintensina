@@ -35,7 +35,9 @@ export function EntradaVaga({ onEnviar }: { onEnviar: (texto: string) => void })
         aria-invalid={!!erro}
         aria-describedby={erro ? "vaga-erro" : "vaga-dica"}
         placeholder="Cole aqui a vaga: título, requisitos, atividades e diferenciais."
-        className="min-h-40"
+        // "text-ink!": o Textarea do site usa "text-base", que no tema da MINT vira COR (--base, roxo-escuro)
+        // em vez de tamanho de fonte, deixando o texto ilegível. O "!" garante a cor clara sem alterar o componente.
+        className="field-sizing-content min-h-40 max-h-[28rem] text-ink! leading-relaxed"
       />
       {erro ? (
         <p id="vaga-erro" role="alert" className="text-xs text-destructive">

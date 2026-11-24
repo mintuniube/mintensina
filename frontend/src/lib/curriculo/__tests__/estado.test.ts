@@ -4,13 +4,12 @@ import { estadoInicial, reducer } from "../estado";
 import { CV_ADERENTE, VAGA_DADOS } from "./fixtures";
 
 describe("reducer da conversa", () => {
-  it("começa pedindo o currículo, com o nome da assistente e o aviso de que não é IA", () => {
+  it("começa pedindo o currículo, com o nome da assistente", () => {
     const e = estadoInicial("Mayara");
     expect(e.etapa).toBe("curriculo");
     const tudo = e.mensagens.map((m) => m.texto).join(" ");
     expect(tudo).toContain("Mayara");
-    expect(tudo).toMatch(/não sou uma IA/);
-    expect(tudo).toMatch(/navegador/);
+    expect(tudo).toMatch(/currículo/);
   });
 
   it("segue o fluxo currículo → vaga → analisando → resultado", () => {

@@ -13,6 +13,7 @@ export function EntradaCurriculo({ valorInicial = "", onEnviar }: { valorInicial
   const [texto, setTexto] = useState(valorInicial);
   const [erro, setErro] = useState("");
   const [lendo, setLendo] = useState(false);
+  const [arquivoLido, setArquivoLido] = useState("");
   const inputArquivo = useRef<HTMLInputElement>(null);
 
   async function aoEscolherArquivo(e: ChangeEvent<HTMLInputElement>) {
@@ -22,7 +23,9 @@ export function EntradaCurriculo({ valorInicial = "", onEnviar }: { valorInicial
     setLendo(true);
     setErro("");
     try {
-      setTexto(await arquivoParaTexto(arquivo));
+      const lido = await arquivoParaTexto(arquivo);
+      setTexto(lido);
+      setArquivoLido(`${arquivo.name} lido (${contarPalavras(lido)} palavras). Confira o texto e clique em "Enviar currículo".`);
     } catch (err) {
       setErro(err instanceof ErroArquivo ? err.message : "Não consegui ler esse arquivo. Cole o texto do currículo.");
     } finally {
@@ -51,11 +54,14 @@ export function EntradaCurriculo({ valorInicial = "", onEnviar }: { valorInicial
         onChange={(e) => {
           setTexto(e.target.value);
           setErro("");
+          setArquivoLido("");
         }}
         aria-invalid={!!erro}
         aria-describedby={erro ? "curriculo-erro" : "curriculo-dica"}
         placeholder="Cole aqui o texto do currículo: contato, resumo, formação, projetos, experiência, habilidades..."
-        className="min-h-40"
+        // "text-ink!": o Textarea do site usa "text-base", que no tema da MINT vira COR (--base, roxo-escuro)
+        // em vez de tamanho de fonte, deixando o texto ilegível. O "!" garante a cor clara sem alterar o componente.
+        className="field-sizing-content min-h-40 max-h-[28rem] text-ink! leading-relaxed"
       />
       {erro ? (
         <p id="curriculo-erro" role="alert" className="text-xs text-destructive">
@@ -63,7 +69,7 @@ export function EntradaCurriculo({ valorInicial = "", onEnviar }: { valorInicial
         </p>
       ) : (
         <p id="curriculo-dica" className="font-mono text-[11px] text-muted-foreground/80">
-          Cole o texto ou envie um PDF: a leitura acontece no seu navegador. Nada é enviado nem salvo.
+          {arquivoLido ? <span className="text-cyan">{arquivoLido}</span> : "Cole o texto ou envie um PDF: a leitura acontece no seu navegador. Nada é enviado nem salvo."}
         </p>
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">

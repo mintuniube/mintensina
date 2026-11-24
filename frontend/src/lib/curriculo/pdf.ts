@@ -14,19 +14,53 @@ interface ItemDeTexto {
   y?: number;
 }
 
-/** Junta os pedaços de texto de uma página em linhas legíveis. */
+/**
+ * Junta os pedaços de texto de uma página em linhas legíveis.
+ * Uma quebra simples por linha; linha em branco só onde o PDF tem um espaço vertical maior
+ * (entre seções e blocos), para o texto ficar parecido com o currículo original.
+ */
 export function montarTexto(itens: ItemDeTexto[]): string {
-  let texto = "";
-  let ultimoY: number | undefined;
+  const linhas: { texto: string; y?: number }[] = [];
+  let atual = "";
+  let yAtual: number | undefined;
+  const fechar = () => {
+    if (atual.trim()) linhas.push({ texto: atual.replace(/\s+/g, " ").trim(), y: yAtual });
+    atual = "";
+    yAtual = undefined;
+  };
   for (const item of itens) {
-    if (ultimoY !== undefined && item.y !== undefined && Math.abs(item.y - ultimoY) > 2 && !texto.endsWith("\n")) {
-      texto += "\n";
+    const mudouDeLinha = yAtual !== undefined && item.y !== undefined && Math.abs(item.y - yAtual) > 2;
+    if (mudouDeLinha) fechar();
+    if (item.str) {
+      if (yAtual === undefined) yAtual = item.y;
+      atual += item.str;
     }
-    texto += item.str;
-    if (item.hasEOL) texto += "\n";
-    if (item.y !== undefined) ultimoY = item.y;
+    if (item.hasEOL) fechar();
   }
-  return texto.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  fechar();
+
+  // Distância "normal" entre linhas = altura de uma linha comum (percentil baixo dos saltos verticais,
+  // não a mediana: em currículo há muitos blocos curtos e a mediana sairia alta demais).
+  // Salto 60% maior que isso (entre seções e blocos) vira linha em branco.
+  const saltos = linhas
+    .slice(1)
+    .map((l, i) => (l.y !== undefined && linhas[i].y !== undefined ? Math.abs(linhas[i].y! - l.y) : undefined))
+    .filter((s): s is number => s !== undefined && s > 0)
+    .sort((a, b) => a - b);
+  const normal = saltos.length ? saltos[Math.floor(saltos.length * 0.15)] : undefined;
+
+  let texto = "";
+  linhas.forEach((l, i) => {
+    const anterior = linhas[i - 1];
+    const salto = anterior?.y !== undefined && l.y !== undefined ? Math.abs(anterior.y - l.y) : 0;
+    const novoBloco = !!normal && salto > normal * 1.6;
+    if (i === 0) texto = l.texto;
+    else if (novoBloco) texto += `\n\n${l.texto}`;
+    // Frase quebrada pela largura da página: a linha seguinte começa com minúscula → continua a mesma linha.
+    else if (/^[a-zà-ÿ]/.test(l.texto)) texto += ` ${l.texto}`;
+    else texto += `\n${l.texto}`;
+  });
+  return texto.trim();
 }
 
 async function textoDoPdf(arquivo: File): Promise<string> {

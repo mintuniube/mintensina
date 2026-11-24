@@ -40,11 +40,6 @@ export function estadoInicial(nome: string): Estado {
         autor: "assistente",
         texto: `Oi! Eu sou a **${nome}**, assistente de carreira da MINT. Vou comparar o seu currículo com uma vaga e mostrar o que fortalecer para ele chegar melhor lá.`,
       },
-      {
-        autor: "assistente",
-        texto:
-          "Um aviso importante: sou uma **assistente automática, que funciona por regras (não sou uma IA)**. Seu currículo é analisado aqui, no seu navegador, e não é enviado nem guardado em nenhum lugar.",
-      },
       { autor: "assistente", texto: "Para começar, **cole o texto do seu currículo** (ou envie um PDF) abaixo." },
     ]),
   };
