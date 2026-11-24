@@ -42,7 +42,14 @@ Requer Node 22 ou superior.
    - checklist de estrutura (contato, LinkedIn/GitHub, seções, verbos de ação, números e resultados, tamanho);
    - **modelos de frase** para preencher e **plano de até 3 ações** em ordem de prioridade;
    - link para as **trilhas da MINT** quando a habilidade que falta tem uma trilha correspondente.
-4. Respostas rápidas: *Como escrevo isso?*, *Analisar outra vaga*, *Atualizar currículo*, *Recomeçar*, e botão para copiar o relatório.
+4. Respostas rápidas: *Me ajude a completar*, *Como escrevo isso?*, *Analisar outra vaga*, *Atualizar currículo*, *Recomeçar*, e botão para copiar o relatório.
+5. **Perguntas de complemento** (*Me ajude a completar*): a Mayara pergunta sobre o que faltou, e cada pergunta
+   tem o campo certo: botões, **só números** (teclado numérico no celular), **seletor de mês/ano**, texto curto ou link,
+   sempre com limite de caracteres. As respostas viram **trechos prontos** para o currículo, e *Atualizar meu currículo
+   com isso* reanalisa a vaga e mostra a evolução da nota.
+6. **A Mayara pergunta quando falta informação**: link de site que bloqueia leitura (LinkedIn, Indeed, Glassdoor) →
+   ela avisa no chat e pede a descrição; descrição sem requisitos reconhecíveis → ela pede a parte de requisitos,
+   soma o que vier e oferece *Analisar assim mesmo*.
 
 A assistente se chama **Mayara** (nome definido pelo grupo; fica na constante `ASSISTENTE_NOME`, em
 `components/curriculo/chat.tsx`). O tom é acolhedor e profissional: a assistente sempre diz "o que fortalecer", nunca "você não serve para a vaga".
@@ -92,7 +99,8 @@ frontend/src/
 │   ├── estado.ts             estado da conversa (reducer puro)
 │   ├── pdf.ts                leitura de PDF/TXT no navegador
 │   ├── link.ts               detecta link colado e chama a API de leitura de vaga
-│   └── __tests__/            66 testes (fixtures fictícias em fixtures.ts)
+│   ├── perguntas.ts          perguntas de complemento, tipos de resposta, limites (LIMITES), validação e trechos
+│   └── __tests__/            88 testes (fixtures fictícias em fixtures.ts)
 ├── components/curriculo/     interface: chat, mensagens, entradas, relatório
 └── pages/curriculo.tsx       página da feature
 ```
@@ -118,6 +126,11 @@ dx("go", "Go", "linguagem", ["golang", "linguagem go"]),                       /
 - Só preencha a trilha quando o vínculo for óbvio; ela precisa ser um slug que exista em `/trilhas` do site.
 - Evite siglas curtas e palavras comuns ("go", "r", "c", "ia"): use `dx` com grafias mais específicas.
 - Depois rode `npm test`.
+
+### Limites de caracteres
+
+Ficam em `LIMITES` (`frontend/src/lib/curriculo/perguntas.ts`): currículo e vaga até 20.000; respostas curtas até
+160; links até 200; curso até 80. Números têm mínimo e máximo por pergunta (ex.: horas de curso de 1 a 2.000).
 
 ### Como adicionar um site de vagas
 
