@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { FileText, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { contarPalavras } from "@/lib/curriculo/normalizar";
+import { ErroArquivo, arquivoParaTexto } from "@/lib/curriculo/pdf";
 
 const MIN_PALAVRAS = 20;
 const MAX_CARACTERES = 20000;
@@ -10,6 +12,23 @@ const MAX_CARACTERES = 20000;
 export function EntradaCurriculo({ valorInicial = "", onEnviar }: { valorInicial?: string; onEnviar: (texto: string) => void }) {
   const [texto, setTexto] = useState(valorInicial);
   const [erro, setErro] = useState("");
+  const [lendo, setLendo] = useState(false);
+  const inputArquivo = useRef<HTMLInputElement>(null);
+
+  async function aoEscolherArquivo(e: ChangeEvent<HTMLInputElement>) {
+    const arquivo = e.target.files?.[0];
+    e.target.value = ""; // permite escolher o mesmo arquivo de novo
+    if (!arquivo) return;
+    setLendo(true);
+    setErro("");
+    try {
+      setTexto(await arquivoParaTexto(arquivo));
+    } catch (err) {
+      setErro(err instanceof ErroArquivo ? err.message : "Não consegui ler esse arquivo. Cole o texto do currículo.");
+    } finally {
+      setLendo(false);
+    }
+  }
 
   function enviar(e: FormEvent) {
     e.preventDefault();
@@ -44,12 +63,19 @@ export function EntradaCurriculo({ valorInicial = "", onEnviar }: { valorInicial
         </p>
       ) : (
         <p id="curriculo-dica" className="font-mono text-[11px] text-muted-foreground/80">
-          Fica só no seu navegador. Nada é enviado nem salvo.
+          Cole o texto ou envie um PDF: a leitura acontece no seu navegador. Nada é enviado nem salvo.
         </p>
       )}
-      <Button type="submit" className="w-full sm:w-auto sm:justify-self-end">
-        Enviar currículo
-      </Button>
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <input ref={inputArquivo} type="file" accept=".pdf,.txt,application/pdf,text/plain" onChange={aoEscolherArquivo} className="sr-only" tabIndex={-1} aria-hidden />
+        <Button type="button" variant="outline" disabled={lendo} onClick={() => inputArquivo.current?.click()}>
+          {lendo ? <LoaderCircle className="animate-spin" /> : <FileText />}
+          {lendo ? "Lendo arquivo…" : "Enviar PDF ou TXT"}
+        </Button>
+        <Button type="submit" disabled={lendo}>
+          Enviar currículo
+        </Button>
+      </div>
     </form>
   );
 }

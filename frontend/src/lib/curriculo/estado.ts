@@ -45,7 +45,7 @@ export function estadoInicial(nome: string): Estado {
         texto:
           "Um aviso importante: sou uma **assistente automática, que funciona por regras (não sou uma IA)**. Seu currículo é analisado aqui, no seu navegador, e não é enviado nem guardado em nenhum lugar.",
       },
-      { autor: "assistente", texto: "Para começar, **cole o texto do seu currículo** abaixo." },
+      { autor: "assistente", texto: "Para começar, **cole o texto do seu currículo** (ou envie um PDF) abaixo." },
     ]),
   };
 }
