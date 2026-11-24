@@ -30,6 +30,7 @@ export function sugerirParaFaltante(req: Requisito): Sugestao {
       : `A vaga ${pede} **${skill.nome}**. Se você já usou (em aula, projeto, estágio ou curso), traga isso para o currículo. Se ainda não usou, vale começar a estudar.`;
   return {
     tipo: "faltando",
+    skillId: skill.id,
     titulo: skill.nome,
     texto: trilha ? `${base} A trilha **${trilha.titulo}** da MINT é um bom ponto de partida.` : base,
     exemplo: modeloDeFrase(skill),
@@ -40,6 +41,7 @@ export function sugerirParaFaltante(req: Requisito): Sugestao {
 export function sugerirSemEvidencia(skill: Skill): Sugestao {
   return {
     tipo: "evidencia",
+    skillId: skill.id,
     titulo: skill.nome,
     texto: `Você lista **${skill.nome}**, mas não mostra onde usou. Quem lê o currículo (e os sistemas de triagem) valoriza evidência: cite o projeto, a disciplina ou a experiência em que isso apareceu.`,
     exemplo: modeloDeFrase(skill),

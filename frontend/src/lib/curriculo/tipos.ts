@@ -106,6 +106,8 @@ export interface Sugestao {
   /** Modelo de frase para a estudante adaptar. Pode conter "**negrito**" e "___" para preencher. */
   exemplo?: string;
   trilha?: Trilha;
+  /** Habilidade a que a sugestão se refere (usado pelas perguntas de complemento). */
+  skillId?: string;
 }
 
 export interface Achado {
