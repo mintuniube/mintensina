@@ -1,0 +1,275 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Identidade MINT: baseada no modelo "Telainicial.png"
+ * deep / base / surface: roxos quase pretos: fundos do site, do mais escuro ao mais claro
+ * brand  : magenta: cor-assinatura, CTAs e destaques
+ * violet : fim do gradiente magenta→violeta ("Conecte.")
+ * cyan   : acento técnico: MINT Labs, rótulos, botões contornados
+ * node   : azul-acinzentado dos nós da rede
+ * ink / paper: cores de texto (claras) sobre os fundos escuros
+ */
+:root {
+  --deep: #08020f;
+  --base: #0e0421;
+  --surface: #150829;
+  --surface-2: #1d0c38;
+
+  --ink: #f3ecff;
+  --ink-2: #12061f;
+  --ink-3: #1d0c38;
+  --paper: #f3ecff;
+
+  --brand: #e60ae6;
+  --brand-strong: #f25cf2;
+  --brand-soft: #34103f;
+  --violet: #7b2ff7;
+  --cyan: #4cc9de;
+  --node: #3a4a7a;
+  --signal: #4cc9de;
+  --lilac: #9b6bff;
+  --sky: #4cc9de;
+  --sun: #7f93e0;
+
+  --radius: 0.375rem;
+  --background: var(--base);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--ink);
+  --secondary-foreground: var(--deep);
+  --muted: var(--surface-2);
+  --muted-foreground: #a99bc6;
+  --accent: var(--brand);
+  --accent-foreground: #ffffff;
+  --destructive: #ff5c7a;
+  --border: #2a1a47;
+  --input: #34225a;
+  --ring: var(--brand);
+}
+
+@theme inline {
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Rajdhani", "Barlow", ui-sans-serif, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --color-deep: var(--deep);
+  --color-base: var(--base);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-paper: var(--paper);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-violet: var(--violet);
+  --color-cyan: var(--cyan);
+  --color-node: var(--node);
+  --color-signal: var(--signal);
+  --color-lilac: var(--lilac);
+  --color-sky: var(--sky);
+  --color-sun: var(--sun);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* cantos retos, como no modelo */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 10px;
+
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-spin-slow: spin 40s linear infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+  --animate-glow: glow 3.2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes dash {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes scroll-line {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--brand);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .container-mint {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-cyan;
+  }
+  .display-xl {
+    @apply font-display font-bold leading-[0.95] tracking-[-0.01em];
+    font-size: clamp(3.25rem, 9vw, 7.5rem);
+  }
+  .display-lg {
+    @apply font-display font-bold leading-[1] tracking-[-0.01em];
+    font-size: clamp(2.5rem, 5.5vw, 4.75rem);
+  }
+  .display-md {
+    @apply font-display font-bold leading-[1.05];
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, var(--brand) 0%, #c41ef0 45%, var(--violet) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .bg-hero {
+    background:
+      radial-gradient(ellipse 60% 55% at 72% 18%, rgba(123, 47, 247, 0.32), transparent 70%),
+      radial-gradient(ellipse 50% 50% at 15% 85%, rgba(230, 10, 230, 0.14), transparent 70%),
+      linear-gradient(160deg, #0a0218 0%, #1a0538 45%, #0c0320 100%);
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--ink) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--ink) 5%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .bg-grid-dark {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--brand) 8%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--brand) 8%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .bg-dots {
+    background-image: radial-gradient(color-mix(in oklab, var(--ink) 16%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .tag {
+    @apply inline-flex items-center border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em];
+  }
+  .tag-cyan {
+    @apply inline-flex items-center border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] border-cyan/50 bg-cyan/10 text-cyan;
+  }
+  .tag-brand {
+    @apply inline-flex items-center border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] border-brand/50 bg-brand/10 text-brand-strong;
+  }
+  .page-enter {
+    animation: page-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  .draw-line {
+    stroke-dasharray: 1400;
+    stroke-dashoffset: 1400;
+    animation: dash 2.8s 0.2s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+  }
+  .link-arrow {
+    @apply inline-flex items-center gap-1.5 font-medium;
+  }
+  .link-arrow svg {
+    @apply transition-transform duration-300;
+  }
+  .link-arrow:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  .draw-line { stroke-dashoffset: 0; }
+}
