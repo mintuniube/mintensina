@@ -25,6 +25,11 @@ createRoot(document.getElementById("root")!).render(
           <Routes>
             <Route path="/" element={<Navigate to="/curriculo" replace />} />
             <Route path="curriculo" element={<CurriculoPage />} />
+            {/* No módulo isolado as trilhas não existem; no site, esta rota vem do próprio site. */}
+            <Route
+              path="trilhas/:slug"
+              element={<p className="container-mint py-16 text-muted-foreground">Esta trilha existe no site da MINT. Aqui, no módulo isolado, o link é só ilustrativo.</p>}
+            />
           </Routes>
         </Suspense>
       </main>

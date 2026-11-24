@@ -68,7 +68,7 @@ export function mensagensDoResultado(r: Resultado): NovaMensagem[] {
   if (r.grafia.length) {
     msgs.push({
       autor: "assistente",
-      texto: "**Use o mesmo termo da vaga.** Sistemas de triagem comparam o texto literalmente:",
+      texto: "**Use o mesmo termo da vaga**",
       itens: r.grafia.map((s) => s.texto),
     });
   }
