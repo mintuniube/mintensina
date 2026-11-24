@@ -65,12 +65,11 @@ Checklist rápido na tela: cole um currículo e uma vaga, veja o relatório, cli
 
 ## 6. Pontos de atenção
 
-- **Servidor da Uniube:** o build é estático. O pdf.js gera um arquivo de *worker* (`pdf.worker.min-*.mjs`,
-  ~1,2 MB) em `dist/assets/`. O servidor precisa servir `.mjs` com `Content-Type: text/javascript`.
-  O `nginx/default.conf.template` do site não mapeia `.mjs` de forma explícita: depende da tabela de tipos da
-  imagem `nginx:1.27-alpine`, e **isso não foi verificado** (não havia Docker na máquina onde a feature foi feita).
-  Teste o envio de um PDF no ambiente publicado. Se falhar (erro de MIME no console do navegador), acrescente
-  dentro do bloco `server` do nginx: `types { text/javascript mjs; }`. Colar o texto do currículo funciona de qualquer jeito.
+- **Servidor da Uniube / nginx:** o build é estático. O pdf.js usa um arquivo de *worker* (~1,2 MB) que o Vite
+  gera como **`.js`** em `dist/assets/` (de propósito: o `mime.types` do nginx 1.27 não mapeia `.mjs`, e um worker
+  `.mjs` seria servido como `application/octet-stream` e recusado pelo navegador). Isso foi testado com um servidor
+  que imita o nginx: com `.mjs` o envio de PDF falhava, com `.js` funciona. **Não é preciso mexer no nginx do site.**
+  Não troque o import `?worker&url` em `src/lib/curriculo/pdf.ts` por `?url`.
 - **Slugs das trilhas:** o dicionário aponta para `fundamentos-de-tecnologia`, `git-e-github`, `python`,
   `desenvolvimento-web`, `data-science`, `inteligencia-artificial` e `ciencia-e-pesquisa`. Se algum slug mudar
   no site, atualize `TRILHAS` em `src/lib/curriculo/dicionario.ts`.

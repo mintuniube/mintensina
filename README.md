@@ -52,7 +52,7 @@ logo na primeira mensagem.
 | **Mesma stack do site** (React 19, Vite, TypeScript, Tailwind 4, Radix, react-router) e mesmos caminhos de pasta | O merge vira "copiar arquivos"; quem mantém o site já conhece tudo. Os arquivos base (tema, `ui/`, `utils`) foram copiados **sem alteração**. |
 | **Regras em vez de IA/LLM** | Custo zero e sem chave de API para guardar; o currículo não sai do navegador (LGPD); resultado previsível e fácil de demonstrar e testar; não cria dependência de serviço externo num projeto que precisa ser mantido por estudantes. |
 | **Só front-end, sem backend** | Não há o que salvar. O build é estático e pode ser hospedado no servidor da Uniube sem banco ou processo extra. |
-| **pdf.js (`pdfjs-dist`) em import dinâmico** | Lê PDF no navegador. Só é baixado quando a estudante envia um arquivo, então não pesa o carregamento da página. |
+| **pdf.js (`pdfjs-dist`) em import dinâmico** | Lê PDF no navegador. Só é baixado quando a estudante envia um arquivo, então não pesa o carregamento da página. O worker sai como `.js` para funcionar em qualquer nginx sem configuração extra. |
 | **Vitest** | Integra direto com o Vite (mesma configuração) e roda em milissegundos. |
 | **Motor em TypeScript puro** (`lib/curriculo/`) | Sem React nem DOM: fácil de testar e de reaproveitar (ex.: no futuro, num backend ou na plataforma de mentoria). |
 

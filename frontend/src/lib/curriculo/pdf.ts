@@ -30,7 +30,9 @@ export function montarTexto(itens: ItemDeTexto[]): string {
 }
 
 async function textoDoPdf(arquivo: File): Promise<string> {
-  const [pdfjs, worker] = await Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?url")]);
+  // "?worker&url" faz o Vite empacotar o worker como arquivo .js. Com "?url" ele sairia como .mjs, e o nginx
+  // (mime.types da imagem 1.27) não mapeia .mjs: serviria como application/octet-stream e o navegador recusaria.
+  const [pdfjs, worker] = await Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?worker&url")]);
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
 
   const tarefa = pdfjs.getDocument({ data: new Uint8Array(await arquivo.arrayBuffer()) });
