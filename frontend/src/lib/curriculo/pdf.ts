@@ -49,6 +49,17 @@ export function montarTexto(itens: ItemDeTexto[]): string {
     .sort((a, b) => a - b);
   const normal = saltos.length ? saltos[Math.floor(saltos.length * 0.15)] : undefined;
 
+  const maisLonga = Math.max(0, ...linhas.map((l) => l.texto.length));
+  /** Frase quebrada pela largura da página: linha de cima quase na largura máxima, sem pontuação final,
+   *  e a de baixo começa com minúscula e não é e-mail/link. */
+  const continua = (anterior: string, linha: string) =>
+    anterior.length >= 45 &&
+    anterior.length >= maisLonga * 0.7 &&
+    !/[.!?:;]$/.test(anterior) &&
+    /^[a-zà-ÿ]/.test(linha) &&
+    !/@|^https?:|^www\./.test(linha) &&
+    !/^\S+\.[a-z]{2,}(\/|\s|$)/.test(linha); // começa com domínio (github.com/..., site.com.br)
+
   let texto = "";
   linhas.forEach((l, i) => {
     const anterior = linhas[i - 1];
@@ -56,8 +67,7 @@ export function montarTexto(itens: ItemDeTexto[]): string {
     const novoBloco = !!normal && salto > normal * 1.6;
     if (i === 0) texto = l.texto;
     else if (novoBloco) texto += `\n\n${l.texto}`;
-    // Frase quebrada pela largura da página: a linha seguinte começa com minúscula → continua a mesma linha.
-    else if (/^[a-zà-ÿ]/.test(l.texto)) texto += ` ${l.texto}`;
+    else if (continua(anterior.texto, l.texto)) texto += ` ${l.texto}`;
     else texto += `\n${l.texto}`;
   });
   return texto.trim();

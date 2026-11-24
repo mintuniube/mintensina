@@ -29,11 +29,21 @@ describe("montarTexto", () => {
   });
   it("junta frase quebrada pela largura da página", () => {
     const itens = [
-      { str: "Desenvolvi um dashboard, reduzindo em 30% o", y: 500, hasEOL: true },
-      { str: "tempo de fechamento do mês.", y: 486, hasEOL: true },
-      { str: "Organizei as planilhas da loja.", y: 472, hasEOL: true },
+      { str: "Desenvolvi um dashboard em PowerBI com as vendas dos últimos 12 meses, reduzindo em 30% o", y: 500, hasEOL: true },
+      { str: "tempo que a dona levava para fechar o mês.", y: 486, hasEOL: true },
+      { str: "Organizei e limpei as planilhas de Excel da loja.", y: 472, hasEOL: true },
     ];
-    expect(montarTexto(itens)).toBe("Desenvolvi um dashboard, reduzindo em 30% o tempo de fechamento do mês.\nOrganizei as planilhas da loja.");
+    expect(montarTexto(itens)).toBe(
+      "Desenvolvi um dashboard em PowerBI com as vendas dos últimos 12 meses, reduzindo em 30% o tempo que a dona levava para fechar o mês.\nOrganizei e limpei as planilhas de Excel da loja.",
+    );
+  });
+  it("não gruda e-mail nem linha curta na linha de cima", () => {
+    const itens = [
+      { str: "Juliana Ferreira", y: 800, hasEOL: true },
+      { str: "juliana@email.com | (34) 99999-0000", y: 786, hasEOL: true },
+      { str: "github.com/juliana", y: 772, hasEOL: true },
+    ];
+    expect(montarTexto(itens).split("\n")).toHaveLength(3);
   });
   it("funciona com as posições reais de um currículo gerado pelo Chrome", () => {
     // y extraídos de exemplos-teste/curriculo-exemplo-juliana.pdf
