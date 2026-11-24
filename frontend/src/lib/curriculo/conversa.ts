@@ -2,6 +2,7 @@
  * Conversa da assistente: transforma um `Resultado` em mensagens de chat e em texto de relatório.
  * Também TS puro (sem React), para ser testável. "**texto**" indica negrito.
  */
+import { trechosEmTexto, type Trecho } from "./perguntas";
 import type { NivelVaga, Resultado } from "./tipos";
 
 export interface Mensagem {
@@ -99,7 +100,7 @@ export function exemplosDoResultado(r: Resultado): string[] {
 }
 
 /** Relatório em texto simples, para copiar e colar em notas. */
-export function relatorioEmTexto(r: Resultado): string {
+export function relatorioEmTexto(r: Resultado, trechos: Trecho[] = []): string {
   const tira = (t: string) => t.replace(/\*\*/g, "");
   const secao = (titulo: string, itens: string[]) => (itens.length ? `\n${titulo}\n${itens.map((i) => `- ${tira(i)}`).join("\n")}\n` : "");
   return [
@@ -114,6 +115,7 @@ export function relatorioEmTexto(r: Resultado): string {
     secao("ESTRUTURA", r.sugestoesEstrutura.map((s) => s.texto)),
     secao("PLANO DE AÇÃO", r.plano.map((p, i) => `${i + 1}. ${p}`)),
     secao("MODELOS DE FRASE", exemplosDoResultado(r)),
+    trechos.length ? `\nTRECHOS PARA O SEU CURRÍCULO\n${trechosEmTexto(trechos)}\n` : "",
   ]
     .filter(Boolean)
     .join("\n")

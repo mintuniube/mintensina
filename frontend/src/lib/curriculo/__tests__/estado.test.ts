@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { analisar } from "../analise";
-import { estadoInicial, proximoPassoDaVaga, reducer } from "../estado";
-import { CV_ADERENTE, VAGA_DADOS } from "./fixtures";
+import { estadoInicial, proximoPassoDaVaga, reducer, type Estado } from "../estado";
+import { CV_ADERENTE, CV_POUCO_ADERENTE, VAGA_DADOS } from "./fixtures";
+
+/** Conversa até o resultado, com o currículo pouco aderente (gera perguntas). */
+function ateResultado(): Estado {
+  let e = reducer(estadoInicial("Mayara"), { tipo: "enviar-curriculo", texto: CV_POUCO_ADERENTE });
+  e = reducer(e, { tipo: "enviar-vaga", texto: VAGA_DADOS });
+  return reducer(e, { tipo: "concluir", resultado: analisar(e.curriculo, e.vaga) });
+}
 
 describe("reducer da conversa", () => {
   it("começa pedindo o currículo, com o nome da assistente", () => {
@@ -106,6 +113,45 @@ describe("reducer da conversa", () => {
     expect(e.etapa).toBe("analisando");
     expect(e.vagaParcial).toBeUndefined();
     expect(e.mensagens.at(-1)?.texto).toBe("Pode analisar assim mesmo.");
+  });
+
+  it("perguntas de complemento: pergunta, encadeia, pula e termina com trechos", () => {
+    let e = reducer(ateResultado(), { tipo: "iniciar-perguntas" });
+    expect(e.etapa).toBe("perguntas");
+    expect(e.mensagens.at(-1)?.texto).toBe(e.perguntas[0].texto);
+    // 1ª pergunta (habilidade): "em um curso" → encadeia a pergunta das horas
+    e = reducer(e, { tipo: "responder", valor: "curso", rotulo: "Sim, em um curso" });
+    expect(e.perguntas[0].resposta.tipo).toBe("numero");
+    e = reducer(e, { tipo: "responder", valor: "40", rotulo: "40 horas" });
+    expect(e.trechos.at(-1)?.texto).toContain("40 horas");
+    // pula todas as demais
+    while (e.etapa === "perguntas") e = reducer(e, { tipo: "pular" });
+    expect(e.etapa).toBe("resultado");
+    expect(e.mensagens.at(-1)?.exemplos?.some((x) => x.includes("40 horas"))).toBe(true);
+  });
+
+  it("aplicar trechos reanalisa e mostra a evolução da nota", () => {
+    let e = reducer(ateResultado(), { tipo: "iniciar-perguntas" });
+    e = reducer(e, { tipo: "responder", valor: "curso", rotulo: "Sim, em um curso" });
+    e = reducer(e, { tipo: "responder", valor: "40", rotulo: "40 horas" });
+    while (e.etapa === "perguntas") e = reducer(e, { tipo: "pular" });
+    const antes = e.resultado!.score;
+    e = reducer(e, { tipo: "aplicar-trechos" });
+    expect(e.etapa).toBe("analisando");
+    expect(e.trechos).toEqual([]);
+    expect(e.curriculo).toContain("40 horas");
+    e = reducer(e, { tipo: "concluir", resultado: analisar(e.curriculo, e.vaga) });
+    const evolucao = e.mensagens.find((m) => m.texto.includes("subiu de") || m.texto.includes("ficou em"));
+    expect(evolucao?.texto).toContain(`${antes}%`);
+    expect(e.scoreAnterior).toBeUndefined();
+  });
+
+  it("sem lacunas, não inicia perguntas", () => {
+    const e0 = ateResultado();
+    const semLacunas = { ...e0, resultado: { ...e0.resultado!, faltandoObrigatorios: [], faltandoDesejaveis: [], checklist: e0.resultado!.checklist.map((i) => ({ ...i, ok: true })) } };
+    const e = reducer(semLacunas, { tipo: "iniciar-perguntas" });
+    expect(e.etapa).toBe("resultado");
+    expect(e.mensagens.at(-1)?.texto).toMatch(/não falta nada/);
   });
 
   it("recomeçar zera tudo", () => {
