@@ -127,7 +127,7 @@ describe("buscarVagaPorLink", () => {
         chamou = true;
         return resposta(200);
       }),
-    ).rejects.toThrow(/LinkedIn não permite/);
+    ).rejects.toMatchObject({ codigo: "site-bloqueado", site: "LinkedIn", message: expect.stringMatching(/bloqueia a visualização por terceiros/) });
     expect(chamou).toBe(false);
   });
   it("recusa site fora da lista, sem fazer nenhum pedido", async () => {

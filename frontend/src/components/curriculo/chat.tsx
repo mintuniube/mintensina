@@ -43,7 +43,14 @@ export function Chat({ conversa }: { conversa: Conversa }) {
 
       <div className="border-t border-border px-5 py-5">
         {estado.etapa === "curriculo" && <EntradaCurriculo key={estado.curriculo} valorInicial={estado.curriculo} onEnviar={conversa.enviarCurriculo} />}
-        {estado.etapa === "vaga" && <EntradaVaga onEnviar={conversa.enviarVaga} />}
+        {estado.etapa === "vaga" && (
+          <EntradaVaga
+            onEnviar={conversa.enviarVaga}
+            onSiteBloqueado={conversa.siteBloqueado}
+            complemento={!!estado.vagaParcial}
+            onAnalisarAssimMesmo={conversa.analisarAssimMesmo}
+          />
+        )}
         {estado.etapa === "analisando" && <p className="font-mono text-xs text-muted-foreground">Analisando seu currículo…</p>}
         {estado.etapa === "resultado" && (
           <div className="flex flex-wrap gap-2" role="group" aria-label="Respostas rápidas">

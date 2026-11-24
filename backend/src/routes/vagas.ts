@@ -38,6 +38,11 @@ vagasRouter.post("/extrair", async (req, res) => {
   try {
     res.json(await buscarVagaPorLink(url));
   } catch (err) {
+    if (err instanceof ErroVaga && err.codigo) {
+      // Resposta direta (e não via HttpError) para levar o código junto, sem alterar o errorHandler do site.
+      res.status(err.status).json({ error: err.message, codigo: err.codigo, site: err.site });
+      return;
+    }
     if (err instanceof ErroVaga) throw new HttpError(err.status, err.message);
     throw err;
   }

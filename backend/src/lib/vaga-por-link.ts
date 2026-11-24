@@ -39,6 +39,9 @@ export class ErroVaga extends Error {
   constructor(
     public status: number,
     message: string,
+    /** "site-bloqueado": o site impede leitura por terceiros (o frontend avisa no chat). */
+    public codigo?: "site-bloqueado",
+    public site?: string,
   ) {
     super(message);
   }
@@ -217,7 +220,12 @@ export async function buscarVagaPorLink(bruto: string, buscador: Buscador = fetc
   for (let salto = 0; ; salto++) {
     const { tipo, site } = classificarSite(url);
     if (tipo === "bloqueado") {
-      throw new ErroVaga(422, `O ${site!.nome} não permite que outros sites leiam as vagas dele. ${COLE_O_TEXTO}`);
+      throw new ErroVaga(
+        422,
+        `Esse site (${site!.nome}) bloqueia a visualização por terceiros. Por favor, cole a descrição da vaga.`,
+        "site-bloqueado",
+        site!.nome,
+      );
     }
     if (tipo === "desconhecido") {
       throw new ErroVaga(422, `Ainda não sei ler vagas desse site. Por enquanto leio links de: ${NOMES_SUPORTADOS}. ${COLE_O_TEXTO}`);

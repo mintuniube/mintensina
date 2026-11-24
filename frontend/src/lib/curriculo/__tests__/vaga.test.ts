@@ -45,6 +45,12 @@ describe("analisarVaga", () => {
     const v = analisarVaga("Diferenciais:\n- SQL\n\nRequisitos:\n- SQL e Excel");
     expect(peso(v, "sql")).toBe("obrigatorio");
   });
+  it("lê habilidades na mesma linha do cabeçalho", () => {
+    const v = analisarVaga("Assistente administrativo.\n\nRequisitos: Excel e inglês.\nDiferenciais: Power BI");
+    expect(peso(v, "excel")).toBe("obrigatorio");
+    expect(peso(v, "ingles")).toBe("obrigatorio");
+    expect(peso(v, "power-bi")).toBe("desejavel");
+  });
   it("guarda a grafia usada na vaga", () => {
     const v = analisarVaga("Requisitos:\n- Power BI");
     expect(v.requisitos[0].termoNaVaga).toBe("power bi");

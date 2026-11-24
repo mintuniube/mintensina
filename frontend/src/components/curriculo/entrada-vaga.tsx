@@ -6,10 +6,23 @@ import { Textarea } from "@/components/ui/textarea";
 import type { OrigemVaga } from "@/lib/curriculo/estado";
 import { ErroLink, SITES_DE_VAGA_SUPORTADOS, buscarVagaPorLink, dominioDoLink, pareceLink } from "@/lib/curriculo/link";
 
-const MIN_CARACTERES = 150;
+/** Mínimo só para evitar envio vazio; se faltar informação, a Mayara pergunta no chat. */
+const MIN_CARACTERES = 30;
 const MAX_CARACTERES = 20000;
 
-export function EntradaVaga({ onEnviar }: { onEnviar: (texto: string, origem?: OrigemVaga) => void }) {
+export function EntradaVaga({
+  onEnviar,
+  onSiteBloqueado,
+  complemento = false,
+  onAnalisarAssimMesmo,
+}: {
+  onEnviar: (texto: string, origem?: OrigemVaga) => void;
+  /** Site que bloqueia leitura por terceiros: a Mayara avisa no chat e o campo é limpo para colar o texto. */
+  onSiteBloqueado: (site: string) => void;
+  /** A Mayara pediu mais informação: o que for colado é somado à vaga anterior. */
+  complemento?: boolean;
+  onAnalisarAssimMesmo?: () => void;
+}) {
   const [texto, setTexto] = useState("");
   const [erro, setErro] = useState("");
   const [buscando, setBuscando] = useState(false);
@@ -24,23 +37,29 @@ export function EntradaVaga({ onEnviar }: { onEnviar: (texto: string, origem?: O
         const vaga = await buscarVagaPorLink(texto);
         onEnviar(vaga.texto, { fonte: vaga.fonte, titulo: vaga.titulo, empresa: vaga.empresa });
       } catch (err) {
-        setErro(err instanceof ErroLink ? err.message : "Não consegui ler essa vaga. Cole o texto da vaga.");
+        if (err instanceof ErroLink && err.siteBloqueado) {
+          setTexto("");
+          onSiteBloqueado(err.siteBloqueado);
+        } else {
+          setErro(err instanceof ErroLink ? err.message : "Não consegui ler essa vaga. Cole o texto da vaga.");
+        }
       } finally {
         setBuscando(false);
       }
       return;
     }
     if (texto.trim().length < MIN_CARACTERES) {
-      setErro("A descrição está curta. Cole o link da vaga ou o texto inteiro (título, requisitos, atividades e diferenciais).");
+      setErro("O texto está curto demais. Cole o link da vaga ou a descrição (título, requisitos, atividades e diferenciais).");
       return;
     }
     onEnviar(texto.trim());
+    setTexto("");
   }
 
   return (
     <form onSubmit={enviar} noValidate className="grid gap-3">
       <Label htmlFor="vaga" className="font-mono text-[11px] font-normal tracking-wide text-[#b9a6e6]">
-        Link ou texto da vaga
+        {complemento ? "Mais uma parte da vaga (requisitos ou qualificações)" : "Link ou texto da vaga"}
       </Label>
       <Textarea
         id="vaga"
@@ -53,7 +72,11 @@ export function EntradaVaga({ onEnviar }: { onEnviar: (texto: string, origem?: O
         }}
         aria-invalid={!!erro}
         aria-describedby={erro ? "vaga-erro" : "vaga-dica"}
-        placeholder={`Cole o link da vaga (${SITES_DE_VAGA_SUPORTADOS.join(", ")}) ou o texto completo: título, requisitos, atividades e diferenciais.`}
+        placeholder={
+          complemento
+            ? "Cole aqui a parte da vaga com o que ela pede: requisitos, qualificações, conhecimentos..."
+            : `Cole o link da vaga (${SITES_DE_VAGA_SUPORTADOS.join(", ")}) ou o texto completo: título, requisitos, atividades e diferenciais.`
+        }
         // "text-ink!": o Textarea do site usa "text-base", que no tema da MINT vira COR (--base, roxo-escuro)
         // em vez de tamanho de fonte, deixando o texto ilegível. O "!" garante a cor clara sem alterar o componente.
         className={ehLink ? "min-h-0 h-14 resize-none text-ink!" : "field-sizing-content min-h-40 max-h-[28rem] text-ink! leading-relaxed"}
@@ -73,10 +96,17 @@ export function EntradaVaga({ onEnviar }: { onEnviar: (texto: string, origem?: O
           )}
         </p>
       )}
-      <Button type="submit" disabled={buscando} className="w-full sm:w-auto sm:justify-self-end">
-        {buscando ? <LoaderCircle className="animate-spin" /> : ehLink ? <Link2 /> : null}
-        {buscando ? "Lendo a vaga…" : ehLink ? "Buscar vaga e analisar" : "Analisar currículo"}
-      </Button>
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        {complemento && onAnalisarAssimMesmo && (
+          <Button type="button" variant="outline" disabled={buscando} onClick={onAnalisarAssimMesmo}>
+            Analisar assim mesmo
+          </Button>
+        )}
+        <Button type="submit" disabled={buscando}>
+          {buscando ? <LoaderCircle className="animate-spin" /> : ehLink ? <Link2 /> : null}
+          {buscando ? "Lendo a vaga…" : ehLink ? "Buscar vaga e analisar" : complemento ? "Enviar" : "Analisar currículo"}
+        </Button>
+      </div>
     </form>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analisar } from "../analise";
-import { estadoInicial, reducer } from "../estado";
+import { estadoInicial, proximoPassoDaVaga, reducer } from "../estado";
 import { CV_ADERENTE, VAGA_DADOS } from "./fixtures";
 
 describe("reducer da conversa", () => {
@@ -71,6 +71,41 @@ describe("reducer da conversa", () => {
     expect(ultimas[1]).toContain("Estágio em Dados");
     expect(ultimas[1]).toContain("ACME");
     expect(e.vaga).toBe(VAGA_DADOS);
+  });
+
+  it("site bloqueado: a Mayara avisa no chat e continua esperando a vaga", () => {
+    let e = reducer(estadoInicial("Mayara"), { tipo: "enviar-curriculo", texto: CV_ADERENTE });
+    e = reducer(e, { tipo: "site-bloqueado", site: "LinkedIn" });
+    expect(e.etapa).toBe("vaga");
+    const ultima = e.mensagens.at(-1)!;
+    expect(ultima.autor).toBe("assistente");
+    expect(ultima.texto).toMatch(/LinkedIn.*bloqueia a visualização por terceiros/);
+    expect(ultima.texto).toMatch(/cole a descrição da vaga/);
+  });
+
+  it("proximoPassoDaVaga: soma os trechos e diz se já dá para analisar", () => {
+    const semRequisitos = "Assistente administrativo. Atendimento ao público e rotinas do escritório, de segunda a sexta.";
+    expect(proximoPassoDaVaga(undefined, semRequisitos)).toMatchObject({ modo: "novo", temRequisitos: false });
+    const depois = proximoPassoDaVaga(semRequisitos, "Requisitos: Excel e inglês.");
+    expect(depois.modo).toBe("complemento");
+    expect(depois.temRequisitos).toBe(true);
+    expect(depois.completo).toContain(semRequisitos);
+    expect(depois.completo).toContain("Excel");
+  });
+
+  it("vaga sem requisitos: a Mayara pergunta, guarda o trecho e espera mais", () => {
+    let e = reducer(estadoInicial("Mayara"), { tipo: "enviar-curriculo", texto: CV_ADERENTE });
+    e = reducer(e, { tipo: "pedir-mais-vaga", texto: "Assistente administrativo.", modo: "novo" });
+    expect(e.etapa).toBe("vaga");
+    expect(e.vagaParcial).toBe("Assistente administrativo.");
+    expect(e.mensagens.at(-1)?.texto).toMatch(/requisitos ou qualificações/);
+    e = reducer(e, { tipo: "pedir-mais-vaga", texto: "Assistente administrativo.\n\nHorário comercial.", modo: "complemento" });
+    expect(e.mensagens.at(-2)?.texto).toBe("Colei mais uma parte da vaga.");
+    expect(e.mensagens.at(-1)?.texto).toMatch(/Ainda não encontrei/);
+    e = reducer(e, { tipo: "enviar-vaga", texto: e.vagaParcial!, modo: "assim-mesmo" });
+    expect(e.etapa).toBe("analisando");
+    expect(e.vagaParcial).toBeUndefined();
+    expect(e.mensagens.at(-1)?.texto).toBe("Pode analisar assim mesmo.");
   });
 
   it("recomeçar zera tudo", () => {

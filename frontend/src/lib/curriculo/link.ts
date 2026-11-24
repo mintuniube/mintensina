@@ -31,7 +31,15 @@ export function dominioDoLink(texto: string): string {
 
 const BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 
-export class ErroLink extends Error {}
+export class ErroLink extends Error {
+  constructor(
+    message: string,
+    /** Nome do site quando ele bloqueia leitura por terceiros (LinkedIn, Indeed, Glassdoor). */
+    public siteBloqueado?: string,
+  ) {
+    super(message);
+  }
+}
 
 export async function buscarVagaPorLink(url: string): Promise<VagaPorLink> {
   let resposta: Response;
@@ -46,7 +54,10 @@ export async function buscarVagaPorLink(url: string): Promise<VagaPorLink> {
   }
   const dados = await resposta.json().catch(() => ({}));
   if (!resposta.ok) {
-    throw new ErroLink(typeof dados.error === "string" ? dados.error : "Não consegui ler essa vaga. Cole o texto da vaga.");
+    throw new ErroLink(
+      typeof dados.error === "string" ? dados.error : "Não consegui ler essa vaga. Cole o texto da vaga.",
+      dados.codigo === "site-bloqueado" && typeof dados.site === "string" ? dados.site : undefined,
+    );
   }
   return dados as VagaPorLink;
 }

@@ -57,13 +57,21 @@ export function analisarVaga(texto: string): Vaga {
 
   for (const linha of linhas) {
     if (!linha.trim()) continue;
-    const norm = normalizar(linha);
+    let norm = normalizar(linha);
 
-    const novo = detectarEstado(linha, norm);
+    // "Requisitos: Excel e inglês": o cabeçalho vem antes dos dois-pontos e o conteúdo continua sendo lido.
+    const doisPontos = linha.indexOf(":");
+    const resto = doisPontos > 0 ? linha.slice(doisPontos + 1).trim() : "";
+    const cabeca = resto ? linha.slice(0, doisPontos + 1) : linha;
+
+    const novo = detectarEstado(cabeca, normalizar(cabeca));
     if (novo) {
       estado = novo;
-      // Linha de cabeçalho puro ("Requisitos:") não carrega habilidades.
-      if (limparCabecalho(norm).split(" ").length <= 4) continue;
+      if (resto) {
+        norm = normalizar(resto);
+      } else if (limparCabecalho(norm).split(" ").length <= 4) {
+        continue; // cabeçalho puro ("Requisitos", "Diferenciais:") não carrega habilidades
+      }
     }
     if (estado === "ignorar") continue;
 
