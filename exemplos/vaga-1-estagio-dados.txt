@@ -1,0 +1,22 @@
+Estágio em Análise de Dados
+
+Sobre a vaga
+Buscamos uma pessoa estagiária para apoiar o time de dados na construção de relatórios e indicadores.
+
+Requisitos:
+- Cursando Sistemas de Informação, Ciência da Computação ou áreas afins
+- Conhecimento em SQL
+- Excel intermediário
+- Power BI
+- Python básico
+- Boa comunicação
+- Inglês intermediário para leitura técnica
+
+Diferenciais:
+- Experiência com ETL
+- Git
+- Metodologias ágeis
+- Noções de estatística
+
+Benefícios:
+- Bolsa-auxílio, vale-transporte e plano de saúde
