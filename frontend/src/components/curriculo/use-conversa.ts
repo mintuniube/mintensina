@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { analisar } from "@/lib/curriculo/analise";
-import { estadoInicial, reducer } from "@/lib/curriculo/estado";
+import { estadoInicial, reducer, type OrigemVaga } from "@/lib/curriculo/estado";
 
 /** Pausa curta antes do resultado, só para dar ritmo de conversa. */
 const ATRASO_ANALISE_MS = 600;
@@ -15,8 +15,8 @@ export function useConversa(nomeAssistente: string) {
 
   const enviarCurriculo = useCallback((texto: string) => dispatch({ tipo: "enviar-curriculo", texto }), []);
 
-  const enviarVaga = useCallback((texto: string) => {
-    dispatch({ tipo: "enviar-vaga", texto });
+  const enviarVaga = useCallback((texto: string, origem?: OrigemVaga) => {
+    dispatch({ tipo: "enviar-vaga", texto, origem });
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       dispatch({ tipo: "concluir", resultado: analisar(curriculo.current, texto) });

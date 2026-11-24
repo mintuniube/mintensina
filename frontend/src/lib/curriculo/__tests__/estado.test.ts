@@ -63,6 +63,16 @@ describe("reducer da conversa", () => {
     expect(e.mensagens.at(-1)?.exemplos?.length).toBeGreaterThan(0);
   });
 
+  it("vaga vinda de link mostra de onde veio e qual vaga foi lida", () => {
+    let e = reducer(estadoInicial("Mayara"), { tipo: "enviar-curriculo", texto: CV_ADERENTE });
+    e = reducer(e, { tipo: "enviar-vaga", texto: VAGA_DADOS, origem: { fonte: "Gupy", titulo: "Estágio em Dados", empresa: "ACME" } });
+    const ultimas = e.mensagens.slice(-2).map((m) => m.texto);
+    expect(ultimas[0]).toContain("Gupy");
+    expect(ultimas[1]).toContain("Estágio em Dados");
+    expect(ultimas[1]).toContain("ACME");
+    expect(e.vaga).toBe(VAGA_DADOS);
+  });
+
   it("recomeçar zera tudo", () => {
     let e = reducer(estadoInicial("Mayara"), { tipo: "enviar-curriculo", texto: CV_ADERENTE });
     e = reducer(e, { tipo: "recomecar" });

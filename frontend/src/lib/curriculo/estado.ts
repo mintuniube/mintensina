@@ -6,6 +6,13 @@ import { contarPalavras } from "./normalizar";
 import { exemplosDoResultado, mensagensDoResultado, type Mensagem, type NovaMensagem } from "./conversa";
 import type { Resultado } from "./tipos";
 
+/** Quando a vaga veio de um link: de onde e qual vaga foi lida. */
+export interface OrigemVaga {
+  fonte: string;
+  titulo: string;
+  empresa?: string;
+}
+
 export type Etapa = "curriculo" | "vaga" | "analisando" | "resultado";
 
 export interface Estado {
@@ -19,7 +26,7 @@ export interface Estado {
 
 export type Acao =
   | { tipo: "enviar-curriculo"; texto: string }
-  | { tipo: "enviar-vaga"; texto: string }
+  | { tipo: "enviar-vaga"; texto: string; origem?: OrigemVaga }
   | { tipo: "concluir"; resultado: Resultado }
   | { tipo: "como-escrever" }
   | { tipo: "outra-vaga" }
@@ -57,7 +64,7 @@ export function reducer(estado: Estado, acao: Acao): Estado {
           {
             autor: "assistente",
             texto:
-              "Recebi! Agora **cole a descrição da vaga** que você quer disputar: de preferência completa, com requisitos, atividades e diferenciais.",
+              "Recebi! Agora me mande a vaga que você quer disputar: **cole o link** (Gupy, Vagas.com.br ou InfoJobs) **ou o texto completo** da descrição.",
           },
         ]),
       };
@@ -68,7 +75,18 @@ export function reducer(estado: Estado, acao: Acao): Estado {
         vaga: acao.texto,
         etapa: "analisando",
         resultado: undefined,
-        mensagens: anexar(estado, [{ autor: "estudante", texto: `Colei a descrição da vaga (${contarPalavras(acao.texto)} palavras).` }]),
+        mensagens: anexar(
+          estado,
+          acao.origem
+            ? [
+                { autor: "estudante", texto: `Enviei o link de uma vaga (${acao.origem.fonte}).` },
+                {
+                  autor: "assistente",
+                  texto: `Li a vaga **${acao.origem.titulo}**${acao.origem.empresa ? ` (${acao.origem.empresa})` : ""} no site ${acao.origem.fonte}. Vou comparar com o seu currículo.`,
+                },
+              ]
+            : [{ autor: "estudante", texto: `Colei a descrição da vaga (${contarPalavras(acao.texto)} palavras).` }],
+        ),
       };
 
     case "concluir":
@@ -104,7 +122,7 @@ export function reducer(estado: Estado, acao: Acao): Estado {
         resultado: undefined,
         mensagens: anexar(estado, [
           { autor: "estudante", texto: "Quero analisar outra vaga." },
-          { autor: "assistente", texto: "Claro! Mantive o seu currículo. **Cole a descrição da nova vaga**." },
+          { autor: "assistente", texto: "Claro! Mantive o seu currículo. **Cole o link ou o texto da nova vaga**." },
         ]),
       };
 

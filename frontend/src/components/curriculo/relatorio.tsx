@@ -116,7 +116,7 @@ export function Relatorio({ resultado: r }: { resultado: Resultado }) {
 export function ComoFunciona() {
   const passos = [
     ["01", "Cole seu currículo", "O texto fica só no seu navegador."],
-    ["02", "Cole a descrição da vaga", "Quanto mais completa, melhor a comparação."],
+    ["02", "Mande a vaga", "Cole o link (Gupy, Vagas.com.br, InfoJobs) ou o texto completo."],
     ["03", "Receba o diagnóstico", "O que combina, o que falta e como escrever cada ajuste."],
   ];
   return (
@@ -135,7 +135,7 @@ export function ComoFunciona() {
       </ol>
       <p className="mt-6 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
         A triagem imita o que sistemas de recrutamento (ATS) fazem: procura no currículo as palavras-chave e a estrutura que a vaga espera.
-        Não usa inteligência artificial e não envia seus dados a lugar nenhum.
+        Não usa inteligência artificial. Seu currículo não sai do seu navegador; se você mandar o link da vaga, só o link é consultado.
       </p>
     </aside>
   );

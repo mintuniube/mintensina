@@ -1,19 +1,37 @@
 import { useState, type FormEvent } from "react";
+import { Link2, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { OrigemVaga } from "@/lib/curriculo/estado";
+import { ErroLink, SITES_DE_VAGA_SUPORTADOS, buscarVagaPorLink, dominioDoLink, pareceLink } from "@/lib/curriculo/link";
 
 const MIN_CARACTERES = 150;
 const MAX_CARACTERES = 20000;
 
-export function EntradaVaga({ onEnviar }: { onEnviar: (texto: string) => void }) {
+export function EntradaVaga({ onEnviar }: { onEnviar: (texto: string, origem?: OrigemVaga) => void }) {
   const [texto, setTexto] = useState("");
   const [erro, setErro] = useState("");
+  const [buscando, setBuscando] = useState(false);
+  const ehLink = pareceLink(texto);
 
-  function enviar(e: FormEvent) {
+  async function enviar(e: FormEvent) {
     e.preventDefault();
+    if (ehLink) {
+      setBuscando(true);
+      setErro("");
+      try {
+        const vaga = await buscarVagaPorLink(texto);
+        onEnviar(vaga.texto, { fonte: vaga.fonte, titulo: vaga.titulo, empresa: vaga.empresa });
+      } catch (err) {
+        setErro(err instanceof ErroLink ? err.message : "Não consegui ler essa vaga. Cole o texto da vaga.");
+      } finally {
+        setBuscando(false);
+      }
+      return;
+    }
     if (texto.trim().length < MIN_CARACTERES) {
-      setErro("A descrição está curta. Cole a vaga inteira (título, requisitos, atividades e diferenciais) para eu conseguir comparar.");
+      setErro("A descrição está curta. Cole o link da vaga ou o texto inteiro (título, requisitos, atividades e diferenciais).");
       return;
     }
     onEnviar(texto.trim());
@@ -22,34 +40,42 @@ export function EntradaVaga({ onEnviar }: { onEnviar: (texto: string) => void })
   return (
     <form onSubmit={enviar} noValidate className="grid gap-3">
       <Label htmlFor="vaga" className="font-mono text-[11px] font-normal tracking-wide text-[#b9a6e6]">
-        Descrição da vaga
+        Link ou texto da vaga
       </Label>
       <Textarea
         id="vaga"
         value={texto}
         maxLength={MAX_CARACTERES}
+        disabled={buscando}
         onChange={(e) => {
           setTexto(e.target.value);
           setErro("");
         }}
         aria-invalid={!!erro}
         aria-describedby={erro ? "vaga-erro" : "vaga-dica"}
-        placeholder="Cole aqui a vaga: título, requisitos, atividades e diferenciais."
+        placeholder={`Cole o link da vaga (${SITES_DE_VAGA_SUPORTADOS.join(", ")}) ou o texto completo: título, requisitos, atividades e diferenciais.`}
         // "text-ink!": o Textarea do site usa "text-base", que no tema da MINT vira COR (--base, roxo-escuro)
         // em vez de tamanho de fonte, deixando o texto ilegível. O "!" garante a cor clara sem alterar o componente.
-        className="field-sizing-content min-h-40 max-h-[28rem] text-ink! leading-relaxed"
+        className={ehLink ? "min-h-0 h-14 resize-none text-ink!" : "field-sizing-content min-h-40 max-h-[28rem] text-ink! leading-relaxed"}
       />
       {erro ? (
-        <p id="vaga-erro" role="alert" className="text-xs text-destructive">
+        <p id="vaga-erro" role="alert" className="text-xs leading-relaxed text-destructive">
           {erro}
         </p>
       ) : (
-        <p id="vaga-dica" className="font-mono text-[11px] text-muted-foreground/80">
-          Dica: copie do LinkedIn, Gupy, Vagas.com ou do e-mail da empresa. Quanto mais completo, melhor.
+        <p id="vaga-dica" className="font-mono text-[11px] leading-relaxed text-muted-foreground/80">
+          {ehLink ? (
+            <span className="text-cyan">
+              Link detectado ({dominioDoLink(texto)}). Vou buscar a vaga para você. Só o link é consultado; seu currículo continua no navegador.
+            </span>
+          ) : (
+            `Leio links da ${SITES_DE_VAGA_SUPORTADOS.join(", ")}. LinkedIn, Indeed e Glassdoor bloqueiam a leitura: nesses, copie o texto da vaga.`
+          )}
         </p>
       )}
-      <Button type="submit" className="w-full sm:w-auto sm:justify-self-end">
-        Analisar currículo
+      <Button type="submit" disabled={buscando} className="w-full sm:w-auto sm:justify-self-end">
+        {buscando ? <LoaderCircle className="animate-spin" /> : ehLink ? <Link2 /> : null}
+        {buscando ? "Lendo a vaga…" : ehLink ? "Buscar vaga e analisar" : "Analisar currículo"}
       </Button>
     </form>
   );
