@@ -5,9 +5,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { contarPalavras } from "@/lib/curriculo/normalizar";
 import { ErroArquivo, arquivoParaTexto } from "@/lib/curriculo/pdf";
+import { LIMITES } from "@/lib/curriculo/perguntas";
 
 const MIN_PALAVRAS = 20;
-const MAX_CARACTERES = 20000;
+const MAX_CARACTERES = LIMITES.curriculo;
 
 export function EntradaCurriculo({ valorInicial = "", onEnviar }: { valorInicial?: string; onEnviar: (texto: string) => void }) {
   const [texto, setTexto] = useState(valorInicial);
@@ -44,9 +45,14 @@ export function EntradaCurriculo({ valorInicial = "", onEnviar }: { valorInicial
 
   return (
     <form onSubmit={enviar} noValidate className="grid gap-3">
-      <Label htmlFor="curriculo" className="font-mono text-[11px] font-normal tracking-wide text-[#b9a6e6]">
-        Texto do seu currículo
-      </Label>
+      <div className="flex items-baseline justify-between gap-3">
+        <Label htmlFor="curriculo" className="font-mono text-[11px] font-normal tracking-wide text-[#b9a6e6]">
+          Texto do seu currículo
+        </Label>
+        <span className="font-mono text-[11px] text-muted-foreground/70">
+          {texto.length.toLocaleString("pt-BR")}/{MAX_CARACTERES.toLocaleString("pt-BR")}
+        </span>
+      </div>
       <Textarea
         id="curriculo"
         value={texto}

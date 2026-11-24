@@ -85,6 +85,14 @@ describe("respostas viram trechos de currículo", () => {
   it("'ainda não' não gera trecho", () => {
     expect(responder(usou, "nao")).toEqual({});
   });
+  it("habilidade comportamental: o trecho traz a palavra-chave e passa a contar na reanálise", () => {
+    const r = analisar(CV_POUCO_ADERENTE, VAGA_DADOS);
+    const p = gerarPerguntas(r).find((x) => x.id === "situacao-comunicacao")!;
+    const t = responder(p, "Apresentei o projeto final para a turma").trechos![0];
+    expect(t.texto).toBe("- Comunicação: apresentei o projeto final para a turma.");
+    const depois = analisar(curriculoComTrechos(CV_POUCO_ADERENTE, [t]), VAGA_DADOS);
+    expect(depois.faltandoObrigatorios.map((s) => s.titulo)).not.toContain("Comunicação");
+  });
   it("formação: curso (texto) e depois conclusão (mês)", () => {
     const r = analisar("Maria. Experiência em atendimento ao público em loja de roupas e organização de estoque e caixa por dois anos seguidos.", VAGA_DADOS);
     const formacao = gerarPerguntas(r).find((p) => p.id === "curso")!;

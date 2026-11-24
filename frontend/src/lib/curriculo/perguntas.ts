@@ -162,7 +162,8 @@ function perguntaSoftSkill(skill: Skill): Pergunta {
     id: `situacao-${skill.id}`,
     texto: `A vaga valoriza **${skill.nome}**. Conte, em uma frase, uma situação em que você mostrou isso.`,
     resposta: { tipo: "texto", max: LIMITES.textoCurto, placeholder: "ex.: apresentei o projeto final para a turma e a banca" },
-    aoResponder: (valor) => ({ trechos: [{ secao: "EXPERIÊNCIA", texto: `- ${ponto(valor.charAt(0).toUpperCase() + valor.slice(1))}` }] }),
+    // Começa com o nome da habilidade: é a palavra-chave que o ATS procura; a frase é a evidência.
+    aoResponder: (valor) => ({ trechos: [{ secao: "EXPERIÊNCIA", texto: `- ${skill.nome}: ${ponto(minuscula(valor))}` }] }),
   };
 }
 

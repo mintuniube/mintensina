@@ -5,10 +5,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { OrigemVaga } from "@/lib/curriculo/estado";
 import { ErroLink, SITES_DE_VAGA_SUPORTADOS, buscarVagaPorLink, dominioDoLink, pareceLink } from "@/lib/curriculo/link";
+import { LIMITES } from "@/lib/curriculo/perguntas";
 
 /** Mínimo só para evitar envio vazio; se faltar informação, a Mayara pergunta no chat. */
 const MIN_CARACTERES = 30;
-const MAX_CARACTERES = 20000;
+const MAX_CARACTERES = LIMITES.vaga;
 
 export function EntradaVaga({
   onEnviar,
@@ -58,9 +59,16 @@ export function EntradaVaga({
 
   return (
     <form onSubmit={enviar} noValidate className="grid gap-3">
-      <Label htmlFor="vaga" className="font-mono text-[11px] font-normal tracking-wide text-[#b9a6e6]">
-        {complemento ? "Mais uma parte da vaga (requisitos ou qualificações)" : "Link ou texto da vaga"}
-      </Label>
+      <div className="flex items-baseline justify-between gap-3">
+        <Label htmlFor="vaga" className="font-mono text-[11px] font-normal tracking-wide text-[#b9a6e6]">
+          {complemento ? "Mais uma parte da vaga (requisitos ou qualificações)" : "Link ou texto da vaga"}
+        </Label>
+        {!ehLink && (
+          <span className="font-mono text-[11px] text-muted-foreground/70">
+            {texto.length.toLocaleString("pt-BR")}/{MAX_CARACTERES.toLocaleString("pt-BR")}
+          </span>
+        )}
+      </div>
       <Textarea
         id="vaga"
         value={texto}

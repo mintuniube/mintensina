@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, BolhaMensagem, Digitando } from "./mensagem";
 import { EntradaCurriculo } from "./entrada-curriculo";
+import { EntradaResposta } from "./entrada-resposta";
 import { EntradaVaga } from "./entrada-vaga";
 import type { Conversa } from "./use-conversa";
 
@@ -52,8 +53,25 @@ export function Chat({ conversa }: { conversa: Conversa }) {
           />
         )}
         {estado.etapa === "analisando" && <p className="font-mono text-xs text-muted-foreground">Analisando seu currículo…</p>}
+        {estado.etapa === "perguntas" && estado.perguntas[0] && (
+          <EntradaResposta
+            key={`${estado.perguntas[0].id}-${estado.mensagens.length}`}
+            pergunta={estado.perguntas[0]}
+            onResponder={conversa.responder}
+            onPular={conversa.pular}
+          />
+        )}
         {estado.etapa === "resultado" && (
           <div className="flex flex-wrap gap-2" role="group" aria-label="Respostas rápidas">
+            {estado.trechos.length > 0 ? (
+              <Button size="sm" onClick={conversa.aplicarTrechos}>
+                Atualizar meu currículo com isso
+              </Button>
+            ) : (
+              <Button size="sm" onClick={conversa.iniciarPerguntas}>
+                Me ajude a completar
+              </Button>
+            )}
             <Button variant="outline" size="sm" onClick={conversa.comoEscrever}>
               Como escrevo isso?
             </Button>

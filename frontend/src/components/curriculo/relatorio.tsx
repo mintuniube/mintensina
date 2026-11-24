@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { relatorioEmTexto } from "@/lib/curriculo/conversa";
+import type { Trecho } from "@/lib/curriculo/perguntas";
 import type { Resultado, Trilha } from "@/lib/curriculo/tipos";
 
 const FAIXA = { alta: "Muito bem alinhado", media: "No caminho certo", baixa: "Há bastante a fortalecer" } as const;
@@ -17,13 +18,13 @@ function trilhasSugeridas(r: Resultado): Trilha[] {
   return [...vistas.values()];
 }
 
-export function Relatorio({ resultado: r }: { resultado: Resultado }) {
+export function Relatorio({ resultado: r, trechos = [] }: { resultado: Resultado; trechos?: Trecho[] }) {
   const [copia, setCopia] = useState<"idle" | "ok" | "erro">("idle");
   const trilhas = trilhasSugeridas(r);
 
   async function copiar() {
     try {
-      await navigator.clipboard.writeText(relatorioEmTexto(r));
+      await navigator.clipboard.writeText(relatorioEmTexto(r, trechos));
       setCopia("ok");
     } catch {
       setCopia("erro");
@@ -85,6 +86,20 @@ export function Relatorio({ resultado: r }: { resultado: Resultado }) {
           ))}
         </ul>
       </section>
+
+      {trechos.length > 0 && (
+        <section className="mt-8">
+          <h3 className="font-mono text-[11px] tracking-wide text-[#b9a6e6]">TRECHOS PARA O SEU CURRÍCULO</h3>
+          <ul className="mt-3 space-y-2">
+            {trechos.map((t, i) => (
+              <li key={i} className="border-l-2 border-cyan bg-deep/60 px-3 py-2 text-sm leading-relaxed text-paper">
+                <span className="block font-mono text-[10px] tracking-wide text-cyan">{t.secao}</span>
+                {t.texto}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {trilhas.length > 0 && (
         <section className="mt-8">

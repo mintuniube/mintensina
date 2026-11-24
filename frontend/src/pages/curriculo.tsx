@@ -28,7 +28,7 @@ export default function CurriculoPage() {
             <Chat conversa={conversa} />
           </div>
           <div className="lg:sticky lg:top-24 lg:col-span-5">
-            {resultado ? <Relatorio resultado={resultado} /> : <ComoFunciona />}
+            {resultado ? <Relatorio resultado={resultado} trechos={conversa.estado.trechos} /> : <ComoFunciona />}
           </div>
         </div>
       </section>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { analisar } from "@/lib/curriculo/analise";
 import { estadoInicial, proximoPassoDaVaga, reducer, type ModoVaga, type OrigemVaga } from "@/lib/curriculo/estado";
+import { curriculoComTrechos } from "@/lib/curriculo/perguntas";
 
 /** Pausa curta antes do resultado, só para dar ritmo de conversa. */
 const ATRASO_ANALISE_MS = 600;
@@ -12,6 +13,10 @@ export function useConversa(nomeAssistente: string) {
   curriculo.current = estado.curriculo;
   const vagaParcial = useRef(estado.vagaParcial);
   vagaParcial.current = estado.vagaParcial;
+  const vaga = useRef(estado.vaga);
+  vaga.current = estado.vaga;
+  const trechos = useRef(estado.trechos);
+  trechos.current = estado.trechos;
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -38,6 +43,16 @@ export function useConversa(nomeAssistente: string) {
     [analisarVaga],
   );
 
+  /** Soma os trechos das perguntas ao currículo e reanalisa a mesma vaga. */
+  const aplicarTrechos = useCallback(() => {
+    const novoCurriculo = curriculoComTrechos(curriculo.current, trechos.current);
+    dispatch({ tipo: "aplicar-trechos" });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      dispatch({ tipo: "concluir", resultado: analisar(novoCurriculo, vaga.current) });
+    }, ATRASO_ANALISE_MS);
+  }, []);
+
   const analisarAssimMesmo = useCallback(() => {
     if (vagaParcial.current) analisarVaga(vagaParcial.current, undefined, "assim-mesmo");
   }, [analisarVaga]);
@@ -56,6 +71,10 @@ export function useConversa(nomeAssistente: string) {
     outraVaga: useCallback(() => dispatch({ tipo: "outra-vaga" }), []),
     siteBloqueado: useCallback((site: string) => dispatch({ tipo: "site-bloqueado", site }), []),
     analisarAssimMesmo,
+    aplicarTrechos,
+    iniciarPerguntas: useCallback(() => dispatch({ tipo: "iniciar-perguntas" }), []),
+    responder: useCallback((valor: string, rotulo: string) => dispatch({ tipo: "responder", valor, rotulo }), []),
+    pular: useCallback(() => dispatch({ tipo: "pular" }), []),
     atualizarCurriculo: useCallback(() => dispatch({ tipo: "atualizar-curriculo" }), []),
   };
 }
